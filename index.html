@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Block Blast</title>
+
+<style>
+body{
+font-family:sans-serif;
+text-align:center;
+background:#111;
+color:white;
+}
+
+#grid{
+display:grid;
+grid-template-columns:repeat(8,40px);
+grid-template-rows:repeat(8,40px);
+gap:3px;
+margin:20px auto;
+width:max-content;
+}
+
+.cell{
+width:40px;
+height:40px;
+background:#222;
+border-radius:6px;
+}
+
+.filled{
+background:#4ecdc4;
+}
+
+#pieces{
+margin-top:20px;
+}
+
+.piece{
+display:inline-block;
+background:#ff6b6b;
+padding:10px;
+margin:5px;
+border-radius:6px;
+touch-action:none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Mini Block Blast</h2>
+
+<div id="grid"></div>
+
+<div id="pieces">
+<div class="piece" draggable="true" data-shape="1">■</div>
+<div class="piece" draggable="true" data-shape="2">■■</div>
+<div class="piece" draggable="true" data-shape="3">■■■</div>
+</div>
+
+<script>
+
+let grid = document.getElementById("grid")
+
+for(let i=0;i<64;i++){
+let cell=document.createElement("div")
+cell.className="cell"
+cell.dataset.index=i
+cell.addEventListener("dragover",e=>e.preventDefault())
+cell.addEventListener("drop",drop)
+grid.appendChild(cell)
+}
+
+let draggedShape=1
+
+document.querySelectorAll(".piece").forEach(p=>{
+p.addEventListener("dragstart",()=>{
+draggedShape=parseInt(p.dataset.shape)
+})
+})
+
+function drop(e){
+
+let index=parseInt(e.target.dataset.index)
+
+for(let i=0;i<draggedShape;i++){
+
+let cell=document.querySelector(`[data-index='${index+i}']`)
+
+if(cell) cell.classList.add("filled")
+
+}
+
+checkLines()
+
+}
+
+function checkLines(){
+
+for(let r=0;r<8;r++){
+
+let rowFilled=true
+
+for(let c=0;c<8;c++){
+
+let cell=document.querySelector(`[data-index='${r*8+c}']`)
+
+if(!cell.classList.contains("filled")){
+rowFilled=false
+}
+
+}
+
+if(rowFilled){
+
+for(let c=0;c<8;c++){
+
+document
+.querySelector(`[data-index='${r*8+c}']`)
+.classList.remove("filled")
+
+}
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
